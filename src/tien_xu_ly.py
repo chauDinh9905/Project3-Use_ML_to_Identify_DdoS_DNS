@@ -149,6 +149,8 @@ def main():
     data = (data.filter(~pl.col("h").is_in(bad))
                 .with_columns(pl.col("h").is_in(att_conf).alias("xung_dot_tan_cong")))
     print(f"Đã loại {n_bad:,} dòng thuộc vector BENIGN lẫn tấn công. Còn {data.height:,} dòng.")
+    # group_by không giữ thứ tự dòng -> sắp xếp cố định để seed cho cùng cách chia ở mọi lần chạy
+    data = data.sort("Label", "h")
     print(f"Dòng tấn công trùng vector với kiểu tấn công khác (giữ, gắn cờ xung_dot_tan_cong): "
           f"{data.filter(pl.col('xung_dot_tan_cong')).height:,}")
     print(data.filter(pl.col("xung_dot_tan_cong")).group_by("Label").len().sort("len", descending=True))
