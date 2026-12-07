@@ -5,3 +5,4 @@ __pycache__/
 .ipynb_checkpoints/
 models/
 data/parquet_0311/
+data/processed/ngay_0311_vector.parquet
