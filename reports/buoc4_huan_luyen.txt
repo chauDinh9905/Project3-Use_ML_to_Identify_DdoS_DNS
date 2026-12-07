@@ -1,0 +1,386 @@
+
+========================================================================
+1. Dữ liệu
+========================================================================
+60,222 dòng, 47 đặc trưng; mô hình boosting: LightGBM
+Ô thiếu (null) trong ma trận đặc trưng: 2,036
+
+split_ngau_nhien:
+┌──────────────────┬────────┬───────────┐
+│ split_ngau_nhien ┆ BENIGN ┆ DrDoS_DNS │
+╞══════════════════╪════════╪═══════════╡
+│ test             ┆ 4948   ┆ 7097      │
+│ train            ┆ 14842  ┆ 21291     │
+│ val              ┆ 4947   ┆ 7097      │
+└──────────────────┴────────┴───────────┘
+
+split_thoi_gian:
+┌─────────────────┬────────┬───────────┐
+│ split_thoi_gian ┆ BENIGN ┆ DrDoS_DNS │
+╞═════════════════╪════════╪═══════════╡
+│ test            ┆ 4948   ┆ 7097      │
+│ train           ┆ 14842  ┆ 21291     │
+│ val             ┆ 4947   ┆ 7097      │
+└─────────────────┴────────┴───────────┘
+
+Tái tạo split_ngau_nhien bằng seed 42: khớp (khớp thì các seed khác ở mục 4 được chia đúng cùng một cách)
+
+========================================================================
+2. Chọn tham số trên val (seed 42, đủ đặc trưng, theo PR-AUC val)
+========================================================================
+ngau_nhien  Luat_FwdPktMin  1 cấu hình -> tốt nhất {} (val PR-AUC 0.9598, val F1 0.9559)
+ngau_nhien  Cay1Tang       1 cấu hình -> tốt nhất {} (val PR-AUC 0.9598, val F1 0.9559)
+ngau_nhien  LogReg         4 cấu hình -> tốt nhất {'C': 10} (val PR-AUC 0.9978, val F1 0.9861)
+ngau_nhien  DecisionTree  12 cấu hình -> tốt nhất {'max_depth': 20, 'min_samples_leaf': 20} (val PR-AUC 0.9996, val F1 0.9968)
+ngau_nhien  RandomForest   8 cấu hình -> tốt nhất {'max_depth': 20, 'min_samples_leaf': 1, 'max_features': 0.3} (val PR-AUC 1.0000, val F1 0.9992)
+ngau_nhien  LightGBM       6 cấu hình -> tốt nhất {'num_leaves': 15, 'min_child_samples': 50} (val PR-AUC 1.0000, val F1 0.9997)
+thoi_gian   Luat_FwdPktMin  1 cấu hình -> tốt nhất {} (val PR-AUC 0.9602, val F1 0.9565)
+thoi_gian   Cay1Tang       1 cấu hình -> tốt nhất {} (val PR-AUC 0.9602, val F1 0.9565)
+thoi_gian   LogReg         4 cấu hình -> tốt nhất {'C': 1} (val PR-AUC 0.9988, val F1 0.9928)
+thoi_gian   DecisionTree  12 cấu hình -> tốt nhất {'max_depth': 10, 'min_samples_leaf': 5} (val PR-AUC 0.9994, val F1 0.9966)
+thoi_gian   RandomForest   8 cấu hình -> tốt nhất {'max_depth': None, 'min_samples_leaf': 1, 'max_features': 0.3} (val PR-AUC 1.0000, val F1 0.9989)
+thoi_gian   LightGBM       6 cấu hình -> tốt nhất {'num_leaves': 31, 'min_child_samples': 20} (val PR-AUC 1.0000, val F1 0.9992)
+
+========================================================================
+3. Kết quả chính trên test (seed 42, ngưỡng chọn trên val)
+========================================================================
+
+split_ngau_nhien:
+┌────────────────┬────────┬────────┬────────────────┬─────────────┬─────────┬──────────┬─────────────┬─────────┬─────────┬───────────┐
+│ mo_hinh        ┆ nguong ┆ val_f1 ┆ test_precision ┆ test_recall ┆ test_f1 ┆ test_fpr ┆ test_pr_auc ┆ test_fp ┆ test_fn ┆ test05_f1 │
+╞════════════════╪════════╪════════╪════════════════╪═════════════╪═════════╪══════════╪═════════════╪═════════╪═════════╪═══════════╡
+│ Luat_FwdPktMin ┆ 0.5278 ┆ 0.9559 ┆ 0.9912         ┆ 0.9248      ┆ 0.9568  ┆ 0.0117   ┆ 0.961       ┆ 58      ┆ 534     ┆ 0.9568    │
+│ Cay1Tang       ┆ 0.5278 ┆ 0.9559 ┆ 0.9912         ┆ 0.9248      ┆ 0.9568  ┆ 0.0117   ┆ 0.961       ┆ 58      ┆ 534     ┆ 0.9568    │
+│ LogReg         ┆ 0.4989 ┆ 0.9861 ┆ 0.9966         ┆ 0.9782      ┆ 0.9873  ┆ 0.0049   ┆ 0.9982      ┆ 24      ┆ 155     ┆ 0.9873    │
+│ DecisionTree   ┆ 0.5745 ┆ 0.9968 ┆ 0.9972         ┆ 0.9942      ┆ 0.9957  ┆ 0.004    ┆ 0.998       ┆ 20      ┆ 41      ┆ 0.9963    │
+│ RandomForest   ┆ 0.3983 ┆ 0.9992 ┆ 0.9986         ┆ 0.999       ┆ 0.9988  ┆ 0.002    ┆ 0.9998      ┆ 10      ┆ 7       ┆ 0.9988    │
+│ LightGBM       ┆ 0.1678 ┆ 0.9997 ┆ 0.9989         ┆ 0.9999      ┆ 0.9994  ┆ 0.0016   ┆ 1.0         ┆ 8       ┆ 1       ┆ 0.9994    │
+└────────────────┴────────┴────────┴────────────────┴─────────────┴─────────┴──────────┴─────────────┴─────────┴─────────┴───────────┘
+test05_f1: F1 trên test nếu dùng ngưỡng mặc định 0,5 thay vì ngưỡng chọn trên val.
+-> Mô hình chọn theo val: LightGBM
+
+split_thoi_gian:
+┌────────────────┬────────┬────────┬────────────────┬─────────────┬─────────┬──────────┬─────────────┬─────────┬─────────┬───────────┐
+│ mo_hinh        ┆ nguong ┆ val_f1 ┆ test_precision ┆ test_recall ┆ test_f1 ┆ test_fpr ┆ test_pr_auc ┆ test_fp ┆ test_fn ┆ test05_f1 │
+╞════════════════╪════════╪════════╪════════════════╪═════════════╪═════════╪══════════╪═════════════╪═════════╪═════════╪═══════════╡
+│ Luat_FwdPktMin ┆ 0.5203 ┆ 0.9565 ┆ 0.9907         ┆ 0.8725      ┆ 0.9278  ┆ 0.0117   ┆ 0.9395      ┆ 58      ┆ 905     ┆ 0.9278    │
+│ Cay1Tang       ┆ 0.5203 ┆ 0.9565 ┆ 0.9907         ┆ 0.8725      ┆ 0.9278  ┆ 0.0117   ┆ 0.9395      ┆ 58      ┆ 905     ┆ 0.9278    │
+│ LogReg         ┆ 0.8355 ┆ 0.9928 ┆ 0.9985         ┆ 0.9427      ┆ 0.9698  ┆ 0.002    ┆ 0.9957      ┆ 10      ┆ 407     ┆ 0.9741    │
+│ DecisionTree   ┆ 0.1077 ┆ 0.9966 ┆ 0.9966         ┆ 0.9935      ┆ 0.9951  ┆ 0.0049   ┆ 0.9989      ┆ 24      ┆ 46      ┆ 0.995     │
+│ RandomForest   ┆ 0.2683 ┆ 0.9989 ┆ 0.9984         ┆ 0.9976      ┆ 0.998   ┆ 0.0022   ┆ 0.9998      ┆ 11      ┆ 17      ┆ 0.9971    │
+│ LightGBM       ┆ 0.0201 ┆ 0.9992 ┆ 0.9983         ┆ 0.9977      ┆ 0.998   ┆ 0.0024   ┆ 0.9999      ┆ 12      ┆ 16      ┆ 0.9984    │
+└────────────────┴────────┴────────┴────────────────┴─────────────┴─────────┴──────────┴─────────────┴─────────┴─────────┴───────────┘
+test05_f1: F1 trên test nếu dùng ngưỡng mặc định 0,5 thay vì ngưỡng chọn trên val.
+-> Mô hình chọn theo val: LightGBM
+
+Kiểm định McNemar trên test: mô hình được chọn so với từng mô hình khác
+(b = chỉ mô hình được chọn đúng; c = chỉ mô hình kia đúng; p < 0,05 mới coi là khác thật)
+┌────────────┬───────────┬────────────────┬─────┬────┬─────────┐
+│ split      ┆ duoc_chon ┆ so_voi         ┆ b   ┆ c  ┆ p_value │
+╞════════════╪═══════════╪════════════════╪═════╪════╪═════════╡
+│ ngau_nhien ┆ LightGBM  ┆ Luat_FwdPktMin ┆ 590 ┆ 7  ┆ 0.0     │
+│ ngau_nhien ┆ LightGBM  ┆ Cay1Tang       ┆ 590 ┆ 7  ┆ 0.0     │
+│ ngau_nhien ┆ LightGBM  ┆ LogReg         ┆ 173 ┆ 3  ┆ 0.0     │
+│ ngau_nhien ┆ LightGBM  ┆ DecisionTree   ┆ 57  ┆ 5  ┆ 0.0     │
+│ ngau_nhien ┆ LightGBM  ┆ RandomForest   ┆ 11  ┆ 3  ┆ 0.0574  │
+│ thoi_gian  ┆ LightGBM  ┆ Luat_FwdPktMin ┆ 942 ┆ 7  ┆ 0.0     │
+│ thoi_gian  ┆ LightGBM  ┆ Cay1Tang       ┆ 942 ┆ 7  ┆ 0.0     │
+│ thoi_gian  ┆ LightGBM  ┆ LogReg         ┆ 399 ┆ 10 ┆ 0.0     │
+│ thoi_gian  ┆ LightGBM  ┆ DecisionTree   ┆ 48  ┆ 6  ┆ 0.0     │
+│ thoi_gian  ┆ LightGBM  ┆ RandomForest   ┆ 6   ┆ 6  ┆ 1.0     │
+└────────────┴───────────┴────────────────┴─────┴────┴─────────┘
+
+Recall trên dòng DrDoS_DNS của test, theo cờ (mô hình chọn theo val):
+  ngau_nhien/LightGBM theo xung_dot_tan_cong:
+┌───────────────────┬─────────┬────────┐
+│ xung_dot_tan_cong ┆ so_dong ┆ recall │
+╞═══════════════════╪═════════╪════════╡
+│ false             ┆ 5456    ┆ 0.9998 │
+│ true              ┆ 1641    ┆ 1.0    │
+└───────────────────┴─────────┴────────┘
+  ngau_nhien/LightGBM theo nghi_sai_nhan:
+┌───────────────┬─────────┬────────┐
+│ nghi_sai_nhan ┆ so_dong ┆ recall │
+╞═══════════════╪═════════╪════════╡
+│ false         ┆ 6821    ┆ 1.0    │
+│ true          ┆ 276     ┆ 0.9964 │
+└───────────────┴─────────┴────────┘
+  ngau_nhien/LightGBM FPR của BENIGN theo file gốc:
+┌───────────────┬─────────┬────┬────────┐
+│ source_file   ┆ so_dong ┆ fp ┆ fpr    │
+╞═══════════════╪═════════╪════╪════════╡
+│ DrDoS_DNS     ┆ 611     ┆ 2  ┆ 0.0033 │
+│ DrDoS_LDAP    ┆ 249     ┆ 3  ┆ 0.012  │
+│ DrDoS_MSSQL   ┆ 351     ┆ 0  ┆ 0.0    │
+│ DrDoS_NTP     ┆ 2634    ┆ 3  ┆ 0.0011 │
+│ DrDoS_NetBIOS ┆ 325     ┆ 0  ┆ 0.0    │
+│ DrDoS_SNMP    ┆ 245     ┆ 0  ┆ 0.0    │
+│ DrDoS_SSDP    ┆ 137     ┆ 0  ┆ 0.0    │
+│ DrDoS_UDP     ┆ 396     ┆ 0  ┆ 0.0    │
+└───────────────┴─────────┴────┴────────┘
+  ngau_nhien/LightGBM BENIGN là UDP có gói >= 1.000 byte: 0 dòng trên test, bị báo nhầm 0
+  thoi_gian/LightGBM theo xung_dot_tan_cong:
+┌───────────────────┬─────────┬────────┐
+│ xung_dot_tan_cong ┆ so_dong ┆ recall │
+╞═══════════════════╪═════════╪════════╡
+│ false             ┆ 5352    ┆ 0.9972 │
+│ true              ┆ 1745    ┆ 0.9994 │
+└───────────────────┴─────────┴────────┘
+  thoi_gian/LightGBM theo nghi_sai_nhan:
+┌───────────────┬─────────┬────────┐
+│ nghi_sai_nhan ┆ so_dong ┆ recall │
+╞═══════════════╪═════════╪════════╡
+│ false         ┆ 6592    ┆ 0.9998 │
+│ true          ┆ 505     ┆ 0.9703 │
+└───────────────┴─────────┴────────┘
+  thoi_gian/LightGBM FPR của BENIGN theo file gốc:
+┌───────────────┬─────────┬────┬────────┐
+│ source_file   ┆ so_dong ┆ fp ┆ fpr    │
+╞═══════════════╪═════════╪════╪════════╡
+│ DrDoS_DNS     ┆ 611     ┆ 3  ┆ 0.0049 │
+│ DrDoS_LDAP    ┆ 249     ┆ 3  ┆ 0.012  │
+│ DrDoS_MSSQL   ┆ 351     ┆ 0  ┆ 0.0    │
+│ DrDoS_NTP     ┆ 2634    ┆ 6  ┆ 0.0023 │
+│ DrDoS_NetBIOS ┆ 325     ┆ 0  ┆ 0.0    │
+│ DrDoS_SNMP    ┆ 245     ┆ 0  ┆ 0.0    │
+│ DrDoS_SSDP    ┆ 137     ┆ 0  ┆ 0.0    │
+│ DrDoS_UDP     ┆ 396     ┆ 0  ┆ 0.0    │
+└───────────────┴─────────┴────┴────────┘
+  thoi_gian/LightGBM BENIGN là UDP có gói >= 1.000 byte: 0 dòng trên test, bị báo nhầm 0
+Toàn bộ tập: 0 / 24,737 dòng BENIGN là UDP gói >= 1.000 byte. Số này nhỏ thì FPR đo được chưa phản ánh mạng thật có nhiều UDP gói lớn hợp lệ.
+
+========================================================================
+4. Độ ổn định qua 5 seed [42, 1, 2, 3, 4] (trung bình ± độ lệch chuẩn trên test)
+========================================================================
+split_ngau_nhien: mỗi seed chia lại tập (cùng tỉ lệ) và đổi seed mô hình.
+split_thoi_gian : giữ nguyên cách chia, chỉ đổi seed mô hình.
+  xong ngau_nhien
+  xong thoi_gian
+┌────────────┬────────────────┬────────────┬─────────────┬────────────────┬─────────────────┬─────────────┬──────────────┬────────────────┬─────────────────┐
+│ split      ┆ mo_hinh        ┆ test_f1_tb ┆ test_f1_dlc ┆ test_recall_tb ┆ test_recall_dlc ┆ test_fpr_tb ┆ test_fpr_dlc ┆ test_pr_auc_tb ┆ test_pr_auc_dlc │
+╞════════════╪════════════════╪════════════╪═════════════╪════════════════╪═════════════════╪═════════════╪══════════════╪════════════════╪═════════════════╡
+│ ngau_nhien ┆ Luat_FwdPktMin ┆ 0.9568     ┆ 0.0013      ┆ 0.9262         ┆ 0.0024          ┆ 0.0141      ┆ 0.0016       ┆ 0.9599         ┆ 0.0013          │
+│ ngau_nhien ┆ Cay1Tang       ┆ 0.9568     ┆ 0.0013      ┆ 0.9262         ┆ 0.0024          ┆ 0.0141      ┆ 0.0016       ┆ 0.9599         ┆ 0.0013          │
+│ ngau_nhien ┆ LogReg         ┆ 0.9857     ┆ 0.0009      ┆ 0.9777         ┆ 0.0022          ┆ 0.0088      ┆ 0.0034       ┆ 0.9979         ┆ 0.0003          │
+│ ngau_nhien ┆ DecisionTree   ┆ 0.9956     ┆ 0.0011      ┆ 0.9965         ┆ 0.0017          ┆ 0.0076      ┆ 0.0044       ┆ 0.9989         ┆ 0.0005          │
+│ ngau_nhien ┆ RandomForest   ┆ 0.9989     ┆ 0.0003      ┆ 0.9989         ┆ 0.0005          ┆ 0.0016      ┆ 0.0007       ┆ 0.9999         ┆ 0.0001          │
+│ ngau_nhien ┆ LightGBM       ┆ 0.9993     ┆ 0.0001      ┆ 0.9994         ┆ 0.0004          ┆ 0.0011      ┆ 0.0004       ┆ 1.0            ┆ 0.0             │
+│ thoi_gian  ┆ Luat_FwdPktMin ┆ 0.9278     ┆ 0.0         ┆ 0.8725         ┆ 0.0             ┆ 0.0117      ┆ 0.0          ┆ 0.9395         ┆ 0.0             │
+│ thoi_gian  ┆ Cay1Tang       ┆ 0.9278     ┆ 0.0         ┆ 0.8725         ┆ 0.0             ┆ 0.0117      ┆ 0.0          ┆ 0.9395         ┆ 0.0             │
+│ thoi_gian  ┆ LogReg         ┆ 0.9698     ┆ 0.0         ┆ 0.9427         ┆ 0.0             ┆ 0.002       ┆ 0.0          ┆ 0.9957         ┆ 0.0             │
+│ thoi_gian  ┆ DecisionTree   ┆ 0.9952     ┆ 0.0001      ┆ 0.9935         ┆ 0.0             ┆ 0.0045      ┆ 0.0003       ┆ 0.9989         ┆ 0.0             │
+│ thoi_gian  ┆ RandomForest   ┆ 0.998      ┆ 0.0001      ┆ 0.9977         ┆ 0.0002          ┆ 0.0024      ┆ 0.0003       ┆ 0.9998         ┆ 0.0             │
+│ thoi_gian  ┆ LightGBM       ┆ 0.9981     ┆ 0.0001      ┆ 0.9978         ┆ 0.0001          ┆ 0.0023      ┆ 0.0003       ┆ 1.0            ┆ 0.0             │
+└────────────┴────────────────┴────────────┴─────────────┴────────────────┴─────────────────┴─────────────┴──────────────┴────────────────┴─────────────────┘
+
+========================================================================
+5. Thí nghiệm phụ (seed 42, tham số của mục 2)
+========================================================================
+  xong ngau_nhien
+  xong thoi_gian
+┌────────────┬──────────────┬─────────────────────────┬──────────────┬─────────┬─────────────┬──────────┬─────────────┬─────────────┐
+│ split      ┆ mo_hinh      ┆ thi_nghiem              ┆ so_dac_trung ┆ test_f1 ┆ test_recall ┆ test_fpr ┆ test_pr_auc ┆ testsach_f1 │
+╞════════════╪══════════════╪═════════════════════════╪══════════════╪═════════╪═════════════╪══════════╪═════════════╪═════════════╡
+│ ngau_nhien ┆ LogReg       ┆ day_du                  ┆ 47           ┆ 0.9873  ┆ 0.9782      ┆ 0.0049   ┆ 0.9982      ┆ 0.9982      │
+│ ngau_nhien ┆ LogReg       ┆ bo_nghi_sai_nhan        ┆ 47           ┆ 0.98    ┆ 0.9614      ┆ 0.0008   ┆ 0.9952      ┆ 0.9997      │
+│ ngau_nhien ┆ LogReg       ┆ bo_Inbound              ┆ 46           ┆ 0.9841  ┆ 0.9763      ┆ 0.0113   ┆ 0.9982      ┆ 0.9959      │
+│ ngau_nhien ┆ LogReg       ┆ bo_Inbound_InitWin      ┆ 44           ┆ 0.9834  ┆ 0.9703      ┆ 0.0044   ┆ 0.9978      ┆ 0.9984      │
+│ ngau_nhien ┆ LogReg       ┆ bo_duong_tat            ┆ 43           ┆ 0.9829  ┆ 0.9704      ┆ 0.0059   ┆ 0.9977      ┆ 0.9979      │
+│ ngau_nhien ┆ LogReg       ┆ bo_kich_thuoc_goi       ┆ 39           ┆ 0.9869  ┆ 0.9799      ┆ 0.0085   ┆ 0.9981      ┆ 0.9969      │
+│ ngau_nhien ┆ LogReg       ┆ bo_kich_thuoc_va_toc_do ┆ 37           ┆ 0.9873  ┆ 0.978       ┆ 0.0046   ┆ 0.9982      ┆ 0.9983      │
+│ ngau_nhien ┆ DecisionTree ┆ day_du                  ┆ 47           ┆ 0.9957  ┆ 0.9942      ┆ 0.004    ┆ 0.998       ┆ 0.9981      │
+│ ngau_nhien ┆ DecisionTree ┆ bo_nghi_sai_nhan        ┆ 47           ┆ 0.9793  ┆ 0.9617      ┆ 0.0032   ┆ 0.984       ┆ 0.9988      │
+│ ngau_nhien ┆ DecisionTree ┆ bo_Inbound              ┆ 46           ┆ 0.9928  ┆ 0.9925      ┆ 0.0099   ┆ 0.9984      ┆ 0.9955      │
+│ ngau_nhien ┆ DecisionTree ┆ bo_Inbound_InitWin      ┆ 44           ┆ 0.9923  ┆ 0.9901      ┆ 0.0079   ┆ 0.9985      ┆ 0.9971      │
+│ ngau_nhien ┆ DecisionTree ┆ bo_duong_tat            ┆ 43           ┆ 0.9915  ┆ 0.991       ┆ 0.0113   ┆ 0.998       ┆ 0.9959      │
+│ ngau_nhien ┆ DecisionTree ┆ bo_kich_thuoc_goi       ┆ 39           ┆ 0.9956  ┆ 0.9963      ┆ 0.0073   ┆ 0.9986      ┆ 0.9971      │
+│ ngau_nhien ┆ DecisionTree ┆ bo_kich_thuoc_va_toc_do ┆ 37           ┆ 0.9966  ┆ 0.9968      ┆ 0.0051   ┆ 0.9995      ┆ 0.9982      │
+│ ngau_nhien ┆ RandomForest ┆ day_du                  ┆ 47           ┆ 0.9988  ┆ 0.999       ┆ 0.002    ┆ 0.9998      ┆ 0.9993      │
+│ ngau_nhien ┆ RandomForest ┆ bo_nghi_sai_nhan        ┆ 47           ┆ 0.9812  ┆ 0.9638      ┆ 0.001    ┆ 0.9908      ┆ 0.9996      │
+│ ngau_nhien ┆ RandomForest ┆ bo_Inbound              ┆ 46           ┆ 0.9975  ┆ 0.9979      ┆ 0.004    ┆ 0.9997      ┆ 0.9984      │
+│ ngau_nhien ┆ RandomForest ┆ bo_Inbound_InitWin      ┆ 44           ┆ 0.9951  ┆ 0.992       ┆ 0.0024   ┆ 0.9997      ┆ 0.9987      │
+│ ngau_nhien ┆ RandomForest ┆ bo_duong_tat            ┆ 43           ┆ 0.9948  ┆ 0.992       ┆ 0.0032   ┆ 0.9995      ┆ 0.9984      │
+│ ngau_nhien ┆ RandomForest ┆ bo_kich_thuoc_goi       ┆ 39           ┆ 0.9983  ┆ 0.9985      ┆ 0.0026   ┆ 0.9998      ┆ 0.999       │
+│ ngau_nhien ┆ RandomForest ┆ bo_kich_thuoc_va_toc_do ┆ 37           ┆ 0.9984  ┆ 0.9983      ┆ 0.002    ┆ 0.9998      ┆ 0.9993      │
+│ ngau_nhien ┆ LightGBM     ┆ day_du                  ┆ 47           ┆ 0.9994  ┆ 0.9999      ┆ 0.0016   ┆ 1.0         ┆ 0.9994      │
+│ ngau_nhien ┆ LightGBM     ┆ bo_nghi_sai_nhan        ┆ 47           ┆ 0.9813  ┆ 0.9636      ┆ 0.0004   ┆ 0.9953      ┆ 0.9999      │
+│ ngau_nhien ┆ LightGBM     ┆ bo_Inbound              ┆ 46           ┆ 0.9984  ┆ 0.998       ┆ 0.0018   ┆ 1.0         ┆ 0.999       │
+│ ngau_nhien ┆ LightGBM     ┆ bo_Inbound_InitWin      ┆ 44           ┆ 0.9958  ┆ 0.9935      ┆ 0.0026   ┆ 0.9998      ┆ 0.9988      │
+│ ngau_nhien ┆ LightGBM     ┆ bo_duong_tat            ┆ 43           ┆ 0.9955  ┆ 0.9928      ┆ 0.0026   ┆ 0.9998      ┆ 0.9988      │
+│ ngau_nhien ┆ LightGBM     ┆ bo_kich_thuoc_goi       ┆ 39           ┆ 0.9989  ┆ 0.9994      ┆ 0.0022   ┆ 1.0         ┆ 0.9992      │
+│ ngau_nhien ┆ LightGBM     ┆ bo_kich_thuoc_va_toc_do ┆ 37           ┆ 0.9991  ┆ 0.9997      ┆ 0.0022   ┆ 1.0         ┆ 0.9992      │
+│ thoi_gian  ┆ LogReg       ┆ day_du                  ┆ 47           ┆ 0.9698  ┆ 0.9427      ┆ 0.002    ┆ 0.9957      ┆ 0.9991      │
+│ thoi_gian  ┆ LogReg       ┆ bo_nghi_sai_nhan        ┆ 47           ┆ 0.9628  ┆ 0.9288      ┆ 0.0008   ┆ 0.9909      ┆ 0.9997      │
+│ thoi_gian  ┆ LogReg       ┆ bo_Inbound              ┆ 46           ┆ 0.9703  ┆ 0.945       ┆ 0.004    ┆ 0.9941      ┆ 0.9983      │
+│ thoi_gian  ┆ LogReg       ┆ bo_Inbound_InitWin      ┆ 44           ┆ 0.9703  ┆ 0.9452      ┆ 0.0042   ┆ 0.9939      ┆ 0.9982      │
+│ thoi_gian  ┆ LogReg       ┆ bo_duong_tat            ┆ 43           ┆ 0.9699  ┆ 0.9453      ┆ 0.0057   ┆ 0.994       ┆ 0.9976      │
+│ thoi_gian  ┆ LogReg       ┆ bo_kich_thuoc_goi       ┆ 39           ┆ 0.9729  ┆ 0.9503      ┆ 0.0044   ┆ 0.9954      ┆ 0.9983      │
+│ thoi_gian  ┆ LogReg       ┆ bo_kich_thuoc_va_toc_do ┆ 37           ┆ 0.9727  ┆ 0.95        ┆ 0.0046   ┆ 0.9951      ┆ 0.9983      │
+│ thoi_gian  ┆ DecisionTree ┆ day_du                  ┆ 47           ┆ 0.9951  ┆ 0.9935      ┆ 0.0049   ┆ 0.9989      ┆ 0.9982      │
+│ thoi_gian  ┆ DecisionTree ┆ bo_nghi_sai_nhan        ┆ 47           ┆ 0.963   ┆ 0.9288      ┆ 0.0004   ┆ 0.9705      ┆ 0.9998      │
+│ thoi_gian  ┆ DecisionTree ┆ bo_Inbound              ┆ 46           ┆ 0.9853  ┆ 0.9732      ┆ 0.0032   ┆ 0.9962      ┆ 0.9975      │
+│ thoi_gian  ┆ DecisionTree ┆ bo_Inbound_InitWin      ┆ 44           ┆ 0.9813  ┆ 0.967       ┆ 0.0055   ┆ 0.9947      ┆ 0.9973      │
+│ thoi_gian  ┆ DecisionTree ┆ bo_duong_tat            ┆ 43           ┆ 0.982   ┆ 0.969       ┆ 0.0065   ┆ 0.9943      ┆ 0.9968      │
+│ thoi_gian  ┆ DecisionTree ┆ bo_kich_thuoc_goi       ┆ 39           ┆ 0.9946  ┆ 0.9901      ┆ 0.0014   ┆ 0.9987      ┆ 0.9974      │
+│ thoi_gian  ┆ DecisionTree ┆ bo_kich_thuoc_va_toc_do ┆ 37           ┆ 0.9977  ┆ 0.998       ┆ 0.0036   ┆ 0.9988      ┆ 0.9986      │
+│ thoi_gian  ┆ RandomForest ┆ day_du                  ┆ 47           ┆ 0.998   ┆ 0.9976      ┆ 0.0022   ┆ 0.9998      ┆ 0.9992      │
+│ thoi_gian  ┆ RandomForest ┆ bo_nghi_sai_nhan        ┆ 47           ┆ 0.9638  ┆ 0.9308      ┆ 0.001    ┆ 0.9841      ┆ 0.9996      │
+│ thoi_gian  ┆ RandomForest ┆ bo_Inbound              ┆ 46           ┆ 0.9965  ┆ 0.9949      ┆ 0.0026   ┆ 0.9996      ┆ 0.9983      │
+│ thoi_gian  ┆ RandomForest ┆ bo_Inbound_InitWin      ┆ 44           ┆ 0.9903  ┆ 0.9855      ┆ 0.0069   ┆ 0.9984      ┆ 0.9967      │
+│ thoi_gian  ┆ RandomForest ┆ bo_duong_tat            ┆ 43           ┆ 0.9905  ┆ 0.9851      ┆ 0.0057   ┆ 0.9985      ┆ 0.9971      │
+│ thoi_gian  ┆ RandomForest ┆ bo_kich_thuoc_goi       ┆ 39           ┆ 0.9979  ┆ 0.997       ┆ 0.0018   ┆ 0.9998      ┆ 0.9992      │
+│ thoi_gian  ┆ RandomForest ┆ bo_kich_thuoc_va_toc_do ┆ 37           ┆ 0.9977  ┆ 0.9969      ┆ 0.0022   ┆ 0.9995      ┆ 0.9987      │
+│ thoi_gian  ┆ LightGBM     ┆ day_du                  ┆ 47           ┆ 0.998   ┆ 0.9977      ┆ 0.0024   ┆ 0.9999      ┆ 0.999       │
+│ thoi_gian  ┆ LightGBM     ┆ bo_nghi_sai_nhan        ┆ 47           ┆ 0.964   ┆ 0.9307      ┆ 0.0004   ┆ 0.9928      ┆ 0.9998      │
+│ thoi_gian  ┆ LightGBM     ┆ bo_Inbound              ┆ 46           ┆ 0.998   ┆ 0.9987      ┆ 0.004    ┆ 0.9999      ┆ 0.9983      │
+│ thoi_gian  ┆ LightGBM     ┆ bo_Inbound_InitWin      ┆ 44           ┆ 0.9911  ┆ 0.9837      ┆ 0.002    ┆ 0.9996      ┆ 0.9982      │
+│ thoi_gian  ┆ LightGBM     ┆ bo_duong_tat            ┆ 43           ┆ 0.9918  ┆ 0.9863      ┆ 0.0038   ┆ 0.9995      ┆ 0.9979      │
+│ thoi_gian  ┆ LightGBM     ┆ bo_kich_thuoc_goi       ┆ 39           ┆ 0.9981  ┆ 0.9985      ┆ 0.0032   ┆ 0.9999      ┆ 0.9986      │
+│ thoi_gian  ┆ LightGBM     ┆ bo_kich_thuoc_va_toc_do ┆ 37           ┆ 0.9978  ┆ 0.9975      ┆ 0.0026   ┆ 0.9999      ┆ 0.9981      │
+└────────────┴──────────────┴─────────────────────────┴──────────────┴─────────┴─────────────┴──────────┴─────────────┴─────────────┘
+testsach_f1: F1 trên test sau khi bỏ các dòng nghi_sai_nhan (cùng mô hình, cùng ngưỡng).
+bo_nghi_sai_nhan: bỏ các dòng nghi_sai_nhan khỏi train và val; test giữ nguyên.
+  bo_Inbound: bỏ ['Inbound']
+  bo_Inbound_InitWin: bỏ ['Inbound', 'Init_Win_bytes_forward', 'Init_Win_bytes_backward']
+  bo_duong_tat: bỏ ['Inbound', 'Init_Win_bytes_forward', 'Init_Win_bytes_backward', 'Protocol']
+  bo_kich_thuoc_goi: bỏ ['Total Length of Fwd Packets', 'Fwd Packet Length Max', 'Fwd Packet Length Min', 'Fwd Packet Length Std', 'Max Packet Length', 'Packet Length Mean', 'Packet Length Std', 'Packet Length Variance']
+  bo_kich_thuoc_va_toc_do: bỏ ['Total Length of Fwd Packets', 'Fwd Packet Length Max', 'Fwd Packet Length Min', 'Fwd Packet Length Std', 'Max Packet Length', 'Packet Length Mean', 'Packet Length Std', 'Packet Length Variance', 'Flow Bytes/s', 'Flow Packets/s']
+
+========================================================================
+6. Tầm quan trọng đặc trưng so với mutual information (split_ngau_nhien, đo trên val)
+========================================================================
+
+RandomForest: top 15 theo permutation importance (log loss trên val tăng bao nhiêu khi xáo một cột)
+┌───────────┬────────────────────────┬────────────────┬─────────┬──────────┬────────┬─────────┬────────┐
+│ hang_perm ┆ dac_trung              ┆ nhom           ┆ perm_tb ┆ perm_dlc ┆ mdi    ┆ hang_mi ┆ mi     │
+╞═══════════╪════════════════════════╪════════════════╪═════════╪══════════╪════════╪═════════╪════════╡
+│ 1         ┆ Inbound                ┆ Inbound        ┆ 0.16488 ┆ 0.00093  ┆ 0.0912 ┆ 10      ┆ 0.4286 │
+│ 2         ┆ Init_Win_bytes_forward ┆ init_win       ┆ 0.091   ┆ 0.00109  ┆ 0.0339 ┆ 26      ┆ 0.2606 │
+│ 3         ┆ Fwd Packet Length Min  ┆ kich_thuoc_goi ┆ 0.08108 ┆ 0.00062  ┆ 0.2835 ┆ 1       ┆ 0.5493 │
+│ 4         ┆ Flow Bytes/s           ┆ toc_do         ┆ 0.05999 ┆ 0.00068  ┆ 0.1824 ┆ 3       ┆ 0.5232 │
+│ 5         ┆ Bwd Packets/s          ┆ chieu_nguoc    ┆ 0.05943 ┆ 0.00032  ┆ 0.0751 ┆ 8       ┆ 0.4559 │
+│ 6         ┆ URG Flag Count         ┆ giao_thuc_co   ┆ 0.05876 ┆ 0.00078  ┆ 0.0231 ┆ 33      ┆ 0.1311 │
+│ 7         ┆ Protocol               ┆ giao_thuc_co   ┆ 0.0543  ┆ 0.00071  ┆ 0.0357 ┆ 27      ┆ 0.2146 │
+│ 8         ┆ Fwd Packet Length Max  ┆ kich_thuoc_goi ┆ 0.05003 ┆ 0.00031  ┆ 0.0152 ┆ 5       ┆ 0.4976 │
+│ 9         ┆ Packet Length Mean     ┆ kich_thuoc_goi ┆ 0.0475  ┆ 0.0003   ┆ 0.0709 ┆ 2       ┆ 0.5291 │
+│ 10        ┆ Total Backward Packets ┆ chieu_nguoc    ┆ 0.04395 ┆ 0.00025  ┆ 0.0752 ┆ 11      ┆ 0.4246 │
+│ 11        ┆ Max Packet Length      ┆ kich_thuoc_goi ┆ 0.04347 ┆ 0.00028  ┆ 0.0051 ┆ 4       ┆ 0.5169 │
+│ 12        ┆ Flow Duration          ┆ thoi_gian      ┆ 0.03059 ┆ 0.00016  ┆ 0.0029 ┆ 17      ┆ 0.3522 │
+│ 13        ┆ Flow IAT Max           ┆ thoi_gian      ┆ 0.02764 ┆ 0.00007  ┆ 0.003  ┆ 12      ┆ 0.4129 │
+│ 14        ┆ Flow Packets/s         ┆ toc_do         ┆ 0.0217  ┆ 0.00011  ┆ 0.0039 ┆ 7       ┆ 0.4671 │
+│ 15        ┆ Flow IAT Std           ┆ thoi_gian      ┆ 0.02163 ┆ 0.00015  ┆ 0.0039 ┆ 16      ┆ 0.3873 │
+└───────────┴────────────────────────┴────────────────┴─────────┴──────────┴────────┴─────────┴────────┘
+Tương quan hạng Spearman giữa permutation importance và MI: 0.791
+Số đặc trưng có tầm quan trọng ≈ 0 (< 1e-4): 5/47
+
+LightGBM: top 15 theo permutation importance (log loss trên val tăng bao nhiêu khi xáo một cột)
+┌───────────┬─────────────────────────────┬────────────────┬─────────┬──────────┬─────────┬────────┐
+│ hang_perm ┆ dac_trung                   ┆ nhom           ┆ perm_tb ┆ perm_dlc ┆ hang_mi ┆ mi     │
+╞═══════════╪═════════════════════════════╪════════════════╪═════════╪══════════╪═════════╪════════╡
+│ 1         ┆ Inbound                     ┆ Inbound        ┆ 0.07754 ┆ 0.00113  ┆ 10      ┆ 0.4286 │
+│ 2         ┆ Init_Win_bytes_forward      ┆ init_win       ┆ 0.01728 ┆ 0.00089  ┆ 26      ┆ 0.2606 │
+│ 3         ┆ URG Flag Count              ┆ giao_thuc_co   ┆ 0.01221 ┆ 0.00041  ┆ 33      ┆ 0.1311 │
+│ 4         ┆ Fwd Packet Length Min       ┆ kich_thuoc_goi ┆ 0.00965 ┆ 0.00102  ┆ 1       ┆ 0.5493 │
+│ 5         ┆ Init_Win_bytes_backward     ┆ init_win       ┆ 0.00448 ┆ 0.00037  ┆ 30      ┆ 0.1984 │
+│ 6         ┆ Protocol                    ┆ giao_thuc_co   ┆ 0.00196 ┆ 0.00019  ┆ 27      ┆ 0.2146 │
+│ 7         ┆ Total Length of Fwd Packets ┆ kich_thuoc_goi ┆ 0.00122 ┆ 0.0003   ┆ 6       ┆ 0.4896 │
+│ 8         ┆ Bwd Packets/s               ┆ chieu_nguoc    ┆ 0.00075 ┆ 0.00019  ┆ 8       ┆ 0.4559 │
+│ 9         ┆ Fwd Packet Length Max       ┆ kich_thuoc_goi ┆ 0.00058 ┆ 0.00013  ┆ 5       ┆ 0.4976 │
+│ 10        ┆ Total Fwd Packets           ┆ so_goi_fwd     ┆ 0.00057 ┆ 0.00011  ┆ 28      ┆ 0.209  │
+│ 11        ┆ Packet Length Std           ┆ kich_thuoc_goi ┆ 0.00056 ┆ 0.0002   ┆ 18      ┆ 0.349  │
+│ 12        ┆ Packet Length Mean          ┆ kich_thuoc_goi ┆ 0.00048 ┆ 0.00014  ┆ 2       ┆ 0.5291 │
+│ 13        ┆ Total Backward Packets      ┆ chieu_nguoc    ┆ 0.00032 ┆ 0.00004  ┆ 11      ┆ 0.4246 │
+│ 14        ┆ Flow IAT Std                ┆ thoi_gian      ┆ 0.00022 ┆ 0.00009  ┆ 16      ┆ 0.3873 │
+│ 15        ┆ Fwd IAT Std                 ┆ thoi_gian      ┆ 0.00017 ┆ 0.00003  ┆ 32      ┆ 0.1328 │
+└───────────┴─────────────────────────────┴────────────────┴─────────┴──────────┴─────────┴────────┘
+Tương quan hạng Spearman giữa permutation importance và MI: 0.397
+Số đặc trưng có tầm quan trọng ≈ 0 (< 1e-4): 30/47
+
+Thành phần các nhóm:
+  giao_thuc_co   ( 6): Protocol, Fwd PSH Flags, SYN Flag Count, ACK Flag Count, URG Flag Count, CWE Flag Count
+  thoi_gian      (13): Flow Duration, Flow IAT Mean, Flow IAT Std, Flow IAT Max, Flow IAT Min, Fwd IAT Mean, Fwd IAT Std, Active Mean, Active Std, Active Max, Active Min, Idle Mean, Idle Std
+  so_goi_fwd     ( 1): Total Fwd Packets
+  chieu_nguoc    (13): Total Backward Packets, Total Length of Bwd Packets, Bwd Packet Length Max, Bwd Packet Length Min, Bwd Packet Length Mean, Bwd Packet Length Std, Bwd IAT Total, Bwd IAT Mean, Bwd IAT Std, Bwd IAT Max, Bwd IAT Min, Bwd Packets/s, Down/Up Ratio
+  kich_thuoc_goi ( 8): Total Length of Fwd Packets, Fwd Packet Length Max, Fwd Packet Length Min, Fwd Packet Length Std, Max Packet Length, Packet Length Mean, Packet Length Std, Packet Length Variance
+  toc_do         ( 3): Flow Bytes/s, Flow Packets/s, rate_inf
+  init_win       ( 2): Init_Win_bytes_forward, Init_Win_bytes_backward
+  Inbound        ( 1): Inbound
+
+Xáo trộn theo nhóm, đo trên val của từng cách chia (trung bình 5 lần):
+┌────────────┬──────────────┬────────────────┬────────┬───────────────┬─────────────┐
+│ split      ┆ mo_hinh      ┆ nhom           ┆ so_cot ┆ tang_log_loss ┆ giam_pr_auc │
+╞════════════╪══════════════╪════════════════╪════════╪═══════════════╪═════════════╡
+│ ngau_nhien ┆ LightGBM     ┆ Inbound        ┆ 1      ┆ 0.0776        ┆ 0.0018      │
+│ ngau_nhien ┆ LightGBM     ┆ giao_thuc_co   ┆ 6      ┆ 0.0644        ┆ 0.0007      │
+│ ngau_nhien ┆ LightGBM     ┆ init_win       ┆ 2      ┆ 0.0465        ┆ 0.0009      │
+│ ngau_nhien ┆ LightGBM     ┆ kich_thuoc_goi ┆ 8      ┆ 0.0405        ┆ 0.0012      │
+│ ngau_nhien ┆ LightGBM     ┆ chieu_nguoc    ┆ 13     ┆ 0.0058        ┆ 0.0         │
+│ ngau_nhien ┆ LightGBM     ┆ thoi_gian      ┆ 13     ┆ 0.0023        ┆ 0.0         │
+│ ngau_nhien ┆ LightGBM     ┆ so_goi_fwd     ┆ 1      ┆ 0.0005        ┆ 0.0         │
+│ ngau_nhien ┆ LightGBM     ┆ toc_do         ┆ 3      ┆ 0.0002        ┆ -0.0        │
+│ ngau_nhien ┆ RandomForest ┆ Inbound        ┆ 1      ┆ 0.1661        ┆ 0.0054      │
+│ ngau_nhien ┆ RandomForest ┆ kich_thuoc_goi ┆ 8      ┆ 0.1607        ┆ 0.0013      │
+│ ngau_nhien ┆ RandomForest ┆ chieu_nguoc    ┆ 13     ┆ 0.1563        ┆ 0.0012      │
+│ ngau_nhien ┆ RandomForest ┆ giao_thuc_co   ┆ 6      ┆ 0.1329        ┆ 0.0079      │
+│ ngau_nhien ┆ RandomForest ┆ init_win       ┆ 2      ┆ 0.1088        ┆ 0.0008      │
+│ ngau_nhien ┆ RandomForest ┆ thoi_gian      ┆ 13     ┆ 0.0824        ┆ 0.0001      │
+│ ngau_nhien ┆ RandomForest ┆ toc_do         ┆ 3      ┆ 0.0778        ┆ 0.0001      │
+│ ngau_nhien ┆ RandomForest ┆ so_goi_fwd     ┆ 1      ┆ 0.0094        ┆ 0.0         │
+│ thoi_gian  ┆ LightGBM     ┆ Inbound        ┆ 1      ┆ 0.1413        ┆ 0.0041      │
+│ thoi_gian  ┆ LightGBM     ┆ kich_thuoc_goi ┆ 8      ┆ 0.0985        ┆ 0.0025      │
+│ thoi_gian  ┆ LightGBM     ┆ init_win       ┆ 2      ┆ 0.0384        ┆ 0.0007      │
+│ thoi_gian  ┆ LightGBM     ┆ giao_thuc_co   ┆ 6      ┆ 0.038         ┆ 0.0005      │
+│ thoi_gian  ┆ LightGBM     ┆ chieu_nguoc    ┆ 13     ┆ 0.0044        ┆ 0.0         │
+│ thoi_gian  ┆ LightGBM     ┆ so_goi_fwd     ┆ 1      ┆ 0.0001        ┆ 0.0         │
+│ thoi_gian  ┆ LightGBM     ┆ thoi_gian      ┆ 13     ┆ -0.0002       ┆ 0.0         │
+│ thoi_gian  ┆ LightGBM     ┆ toc_do         ┆ 3      ┆ -0.002        ┆ -0.0        │
+│ thoi_gian  ┆ RandomForest ┆ kich_thuoc_goi ┆ 8      ┆ 0.2034        ┆ 0.0032      │
+│ thoi_gian  ┆ RandomForest ┆ Inbound        ┆ 1      ┆ 0.1818        ┆ 0.0067      │
+│ thoi_gian  ┆ RandomForest ┆ giao_thuc_co   ┆ 6      ┆ 0.1245        ┆ 0.0028      │
+│ thoi_gian  ┆ RandomForest ┆ chieu_nguoc    ┆ 13     ┆ 0.1211        ┆ 0.0005      │
+│ thoi_gian  ┆ RandomForest ┆ init_win       ┆ 2      ┆ 0.0954        ┆ 0.0007      │
+│ thoi_gian  ┆ RandomForest ┆ toc_do         ┆ 3      ┆ 0.0772        ┆ 0.0001      │
+│ thoi_gian  ┆ RandomForest ┆ thoi_gian      ┆ 13     ┆ 0.0669        ┆ 0.0002      │
+│ thoi_gian  ┆ RandomForest ┆ so_goi_fwd     ┆ 1      ┆ 0.0085        ┆ 0.0         │
+└────────────┴──────────────┴────────────────┴────────┴───────────────┴─────────────┘
+
+========================================================================
+7. Mức thổi phồng khi KHÔNG khử trùng (dữ liệu gốc DrDoS_DNS.parquet)
+========================================================================
+Lấy mẫu: mọi BENIGN + 1/25 dòng tấn công -> 206,247 dòng (BENIGN 3,402, tấn công 202,845); chia ngẫu nhiên 60/20/20
+Tỉ lệ dòng test có vector giống hệt một dòng train: 96.88%
+Dòng test có vector CHƯA từng xuất hiện trong train: 1,289 (BENIGN 604, tấn công 685)
+Accuracy của mô hình 'luôn đoán tấn công' trên test gốc: 98.35%
+┌────────────────┬──────────────┬────────────┬─────────┬────────────────────┬────────────────┬─────────────┬──────────────────┬───────────────┐
+│ mo_hinh        ┆ goc_accuracy ┆ goc_recall ┆ goc_fpr ┆ goc_fp_tren_benign ┆ goc_moi_recall ┆ goc_moi_fpr ┆ khu_trung_recall ┆ khu_trung_fpr │
+╞════════════════╪══════════════╪════════════╪═════════╪════════════════════╪════════════════╪═════════════╪══════════════════╪═══════════════╡
+│ Luat_FwdPktMin ┆ 0.9867       ┆ 0.9866     ┆ 0.0044  ┆ 3/681              ┆ 0.9153         ┆ 0.005       ┆ 0.9248           ┆ 0.0117        │
+│ Cay1Tang       ┆ 0.9867       ┆ 0.9866     ┆ 0.0044  ┆ 3/681              ┆ 0.9153         ┆ 0.005       ┆ 0.9248           ┆ 0.0117        │
+│ LogReg         ┆ 0.9996       ┆ 0.9997     ┆ 0.0044  ┆ 3/681              ┆ 0.9796         ┆ 0.0033      ┆ 0.9782           ┆ 0.0049        │
+│ DecisionTree   ┆ 0.9996       ┆ 0.9998     ┆ 0.0117  ┆ 8/681              ┆ 0.9883         ┆ 0.0116      ┆ 0.9942           ┆ 0.004         │
+│ RandomForest   ┆ 0.9998       ┆ 0.9999     ┆ 0.0044  ┆ 3/681              ┆ 0.9927         ┆ 0.005       ┆ 0.999            ┆ 0.002         │
+│ LightGBM       ┆ 0.9998       ┆ 0.9999     ┆ 0.0044  ┆ 3/681              ┆ 0.9912         ┆ 0.005       ┆ 0.9999           ┆ 0.0016        │
+└────────────────┴──────────────┴────────────┴─────────┴────────────────────┴────────────────┴─────────────┴──────────────────┴───────────────┘
+goc_*      : train và test lấy từ dữ liệu chưa khử trùng (cách nhiều bài báo làm).
+goc_moi_*  : cùng mô hình đó, chỉ chấm trên các vector test chưa từng thấy khi train.
+khu_trung_*: kết quả mục 3.
+Chỉ so sánh Recall và FPR: hai chỉ số này không phụ thuộc tỉ lệ lớp. Precision, F1 và
+accuracy thì có, mà tỉ lệ BENIGN ở dữ liệu gốc (~1,6%) khác hẳn sau khử trùng (~41%).
+
+========================================================================
+8. Lưu kết quả và vẽ hình
+========================================================================
+
+========================================================================
+Hoàn tất
+========================================================================
+Tổng thời gian: 9.2 phút
+- reports/buoc4_ket_qua.csv
+- reports/buoc4_tham_so.json
+- reports/buoc4_du_doan_test.parquet
+- reports/buoc4_tam_quan_trong.csv
+- reports/figures/buoc4_ma_tran_nham_lan.png
+- reports/figures/buoc4_duong_pr.png
+- reports/figures/buoc4_tam_quan_trong.png
+- models/buoc4_ngau_nhien_LightGBM.joblib
+- models/buoc4_thoi_gian_LightGBM.joblib

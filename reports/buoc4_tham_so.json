@@ -1,0 +1,90 @@
+{
+  "best_params": {
+    "ngau_nhien/Luat_FwdPktMin": {},
+    "ngau_nhien/Cay1Tang": {},
+    "ngau_nhien/LogReg": {
+      "C": 10
+    },
+    "ngau_nhien/DecisionTree": {
+      "max_depth": 20,
+      "min_samples_leaf": 20
+    },
+    "ngau_nhien/RandomForest": {
+      "max_depth": 20,
+      "min_samples_leaf": 1,
+      "max_features": 0.3
+    },
+    "ngau_nhien/LightGBM": {
+      "num_leaves": 15,
+      "min_child_samples": 50
+    },
+    "thoi_gian/Luat_FwdPktMin": {},
+    "thoi_gian/Cay1Tang": {},
+    "thoi_gian/LogReg": {
+      "C": 1
+    },
+    "thoi_gian/DecisionTree": {
+      "max_depth": 10,
+      "min_samples_leaf": 5
+    },
+    "thoi_gian/RandomForest": {
+      "max_depth": null,
+      "min_samples_leaf": 1,
+      "max_features": 0.3
+    },
+    "thoi_gian/LightGBM": {
+      "num_leaves": 31,
+      "min_child_samples": 20
+    }
+  },
+  "mo_hinh_chon_theo_val": {
+    "ngau_nhien": "LightGBM",
+    "thoi_gian": "LightGBM"
+  },
+  "boosting": "LightGBM",
+  "seeds": [
+    42,
+    1,
+    2,
+    3,
+    4
+  ],
+  "ablation": {
+    "bo_Inbound": [
+      "Inbound"
+    ],
+    "bo_Inbound_InitWin": [
+      "Inbound",
+      "Init_Win_bytes_forward",
+      "Init_Win_bytes_backward"
+    ],
+    "bo_duong_tat": [
+      "Inbound",
+      "Init_Win_bytes_forward",
+      "Init_Win_bytes_backward",
+      "Protocol"
+    ],
+    "bo_kich_thuoc_goi": [
+      "Total Length of Fwd Packets",
+      "Fwd Packet Length Max",
+      "Fwd Packet Length Min",
+      "Fwd Packet Length Std",
+      "Max Packet Length",
+      "Packet Length Mean",
+      "Packet Length Std",
+      "Packet Length Variance"
+    ],
+    "bo_kich_thuoc_va_toc_do": [
+      "Total Length of Fwd Packets",
+      "Fwd Packet Length Max",
+      "Fwd Packet Length Min",
+      "Fwd Packet Length Std",
+      "Max Packet Length",
+      "Packet Length Mean",
+      "Packet Length Std",
+      "Packet Length Variance",
+      "Flow Bytes/s",
+      "Flow Packets/s"
+    ]
+  }
+}

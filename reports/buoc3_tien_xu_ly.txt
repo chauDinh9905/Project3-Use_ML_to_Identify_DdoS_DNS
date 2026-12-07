@@ -101,27 +101,27 @@ Tổng BENIGN (gom từ mọi file): 24,737
 
 split_ngau_nhien:
 shape: (3, 3)
-┌──────────────────┬───────────┬────────┐
-│ split_ngau_nhien ┆ DrDoS_DNS ┆ BENIGN │
-│ ---              ┆ ---       ┆ ---    │
-│ str              ┆ u32       ┆ u32    │
-╞══════════════════╪═══════════╪════════╡
-│ test             ┆ 7097      ┆ 4948   │
-│ train            ┆ 21291     ┆ 14842  │
-│ val              ┆ 7097      ┆ 4947   │
-└──────────────────┴───────────┴────────┘
+┌──────────────────┬────────┬───────────┐
+│ split_ngau_nhien ┆ BENIGN ┆ DrDoS_DNS │
+│ ---              ┆ ---    ┆ ---       │
+│ str              ┆ u32    ┆ u32       │
+╞══════════════════╪════════╪═══════════╡
+│ test             ┆ 4948   ┆ 7097      │
+│ train            ┆ 14842  ┆ 21291     │
+│ val              ┆ 4947   ┆ 7097      │
+└──────────────────┴────────┴───────────┘
 
 split_thoi_gian:
 shape: (3, 3)
-┌─────────────────┬───────────┬────────┐
-│ split_thoi_gian ┆ DrDoS_DNS ┆ BENIGN │
-│ ---             ┆ ---       ┆ ---    │
-│ str             ┆ u32       ┆ u32    │
-╞═════════════════╪═══════════╪════════╡
-│ test            ┆ 7097      ┆ 4948   │
-│ train           ┆ 21291     ┆ 14842  │
-│ val             ┆ 7097      ┆ 4947   │
-└─────────────────┴───────────┴────────┘
+┌─────────────────┬────────┬───────────┐
+│ split_thoi_gian ┆ BENIGN ┆ DrDoS_DNS │
+│ ---             ┆ ---    ┆ ---       │
+│ str             ┆ u32    ┆ u32       │
+╞═════════════════╪════════╪═══════════╡
+│ test            ┆ 4948   ┆ 7097      │
+│ train           ┆ 14842  ┆ 21291     │
+│ val             ┆ 4947   ┆ 7097      │
+└─────────────────┴────────┴───────────┘
 
 Khung thời gian của tấn công trong split_thoi_gian:
 shape: (3, 3)
@@ -141,47 +141,47 @@ shape: (3, 3)
 Cột hằng số (12): ['Bwd PSH Flags', 'Fwd URG Flags', 'Bwd URG Flags', 'FIN Flag Count', 'PSH Flag Count', 'ECE Flag Count', 'Fwd Avg Bytes/Bulk', 'Fwd Avg Packets/Bulk', 'Fwd Avg Bulk Rate', 'Bwd Avg Bytes/Bulk', 'Bwd Avg Packets/Bulk', 'Bwd Avg Bulk Rate']
 
 Loại do tương quan cao (17 cột):
-  Fwd Packet Length Mean           ~ Fwd Packet Length Min            r=0.9812
+  Fwd Packet Length Mean           ~ Fwd Packet Length Min            r=0.9819
   Fwd IAT Total                    ~ Flow Duration                    r=0.9965
-  Fwd IAT Max                      ~ Flow IAT Max                     r=0.9892
-  Fwd IAT Min                      ~ Flow IAT Min                     r=0.9973
-  Fwd Packets/s                    ~ Flow Packets/s                   r=0.9949
-  Min Packet Length                ~ Fwd Packet Length Min            r=0.9989
+  Fwd IAT Max                      ~ Flow IAT Max                     r=0.9882
+  Fwd IAT Min                      ~ Flow IAT Min                     r=0.9981
+  Fwd Packets/s                    ~ Flow Packets/s                   r=0.9957
+  Min Packet Length                ~ Fwd Packet Length Min            r=0.9992
   RST Flag Count                   ~ Fwd PSH Flags                    r=1.0
-  Average Packet Size              ~ Packet Length Mean               r=0.9845
-  Avg Fwd Segment Size             ~ Fwd Packet Length Min            r=0.9812
+  Average Packet Size              ~ Packet Length Mean               r=0.9846
+  Avg Fwd Segment Size             ~ Fwd Packet Length Min            r=0.9819
   Avg Bwd Segment Size             ~ Bwd Packet Length Mean           r=1.0
   Subflow Fwd Packets              ~ Total Fwd Packets                r=1.0
   Subflow Fwd Bytes                ~ Total Length of Fwd Packets      r=1.0
   Subflow Bwd Packets              ~ Total Backward Packets           r=1.0
   Subflow Bwd Bytes                ~ Total Length of Bwd Packets      r=1.0
-  Active Min                       ~ Active Mean                      r=0.9816
-  Idle Max                         ~ Idle Mean                        r=0.9892
-  Idle Min                         ~ Idle Mean                        r=0.9913
+  act_data_pkt_fwd                 ~ Total Length of Fwd Packets      r=0.9978
+  Idle Max                         ~ Idle Mean                        r=0.9914
+  Idle Min                         ~ Idle Mean                        r=0.9927
 
 Số đặc trưng còn lại: 47
 
 Top 20 đặc trưng theo mutual information (mẫu 30,000 dòng train):
-  Fwd Packet Length Min            0.5577
-  Packet Length Mean               0.5326
-  Flow Bytes/s                     0.5273
-  Max Packet Length                0.5239
-  Fwd Packet Length Max            0.5028
-  Total Length of Fwd Packets      0.4976
-  Flow Packets/s                   0.4737
-  Bwd Packets/s                    0.4592
-  Flow IAT Mean                    0.4527
-  Total Backward Packets           0.4303
-  Inbound                          0.4298
-  Flow IAT Max                     0.4187
-  Bwd IAT Mean                     0.4051
-  Bwd IAT Max                      0.4036
-  Bwd IAT Total                    0.3997
-  Flow IAT Std                     0.3938
-  Flow Duration                    0.3596
-  Bwd IAT Min                      0.3571
-  Packet Length Variance           0.3522
+  Fwd Packet Length Min            0.5493
+  Packet Length Mean               0.5291
+  Flow Bytes/s                     0.5232
+  Max Packet Length                0.5169
+  Fwd Packet Length Max            0.4976
+  Total Length of Fwd Packets      0.4896
+  Flow Packets/s                   0.4671
+  Bwd Packets/s                    0.4559
+  Flow IAT Mean                    0.4461
+  Inbound                          0.4285
+  Total Backward Packets           0.4246
+  Flow IAT Max                     0.4129
+  Bwd IAT Max                      0.3973
+  Bwd IAT Mean                     0.3963
+  Bwd IAT Total                    0.3935
+  Flow IAT Std                     0.3873
+  Flow Duration                    0.3522
   Packet Length Std                0.3490
+  Bwd IAT Min                      0.3478
+  Packet Length Variance           0.3478
 
 ========================================================================
 Hoàn tất

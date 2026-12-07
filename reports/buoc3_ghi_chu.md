@@ -31,7 +31,7 @@ Nguồn: `reports/buoc3_tien_xu_ly.txt`.
 
 - **DNS chỉ còn 35.485 vector khác nhau** trên 5.071.011 flow, tức trung bình mỗi vector lặp lại khoảng 143 lần. Con số này còn thấp hơn mức 116.331 ở EDA, vì Bước 3 đã bỏ 4 cột lỗi tràn số (Fwd Header Length...). Các cột lỗi đó tạo ra khác biệt giả giữa những flow vốn giống hệt nhau.
 - **Mất cân bằng gần như biến mất:** trước khử trùng, tỉ lệ BENIGN : DNS là khoảng 1 : 1.490; sau khử trùng là 24.737 : 35.485, tức khoảng 1 : 1,4. Bước 4 không cần lấy mẫu bớt lớp tấn công; dùng trọng số lớp là đủ.
-- **Bài toán khó hơn EDA gợi ý.** EDA bị chi phối bởi hàng triệu bản sao của vài vector phổ biến (2 gói × 1.472 byte). Sau khử trùng, mỗi kiểu flow chỉ được đếm một lần, nên các flow tấn công "khác thường" chiếm tỉ trọng lớn hơn nhiều. Bằng chứng: mutual information cao nhất chỉ đạt 0,553, khoảng 82% mức tối đa (xem mục 4). Tức là không đặc trưng nào một mình tách được hoàn toàn hai lớp.
+- **Bài toán khó hơn EDA gợi ý.** EDA bị chi phối bởi hàng triệu bản sao của vài vector phổ biến (2 gói × 1.472 byte). Sau khử trùng, mỗi kiểu flow chỉ được đếm một lần, nên các flow tấn công "khác thường" chiếm tỉ trọng lớn hơn nhiều. Bằng chứng: mutual information cao nhất chỉ đạt 0,549, khoảng 82% mức tối đa (xem mục 4). Tức là không đặc trưng nào một mình tách được hoàn toàn hai lớp.
 - NTP, SSDP và UDP giữ lại nhiều hơn hẳn (25–91%), nghĩa là lưu lượng tấn công của các file này đa dạng hơn nhiều so với DNS.
 
 ### 2. Xung đột nhãn
@@ -53,7 +53,7 @@ Nguồn: `reports/buoc3_tien_xu_ly.txt`.
 
 ### 5. Chọn đặc trưng
 
-- Loại 12 cột hằng số (giống hệt danh sách ở EDA) và 16 cột tương quan |r| > 0,98, còn **48 đặc trưng**.
+- Loại 12 cột hằng số (giống hệt danh sách ở EDA) và 17 cột tương quan |r| > 0,98, còn **47 đặc trưng**.
 - Các cặp tương quan đáng chú ý:
   - `RST Flag Count` trùng hoàn toàn với `Fwd PSH Flags` (r = 1,0), lỗi đã biết của CICFlowMeter, cũng đã thấy trong bản Kaggle.
   - 4 cột Subflow trùng hoàn toàn với 4 cột Total tương ứng.
